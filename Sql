@@ -1,0 +1,67 @@
+-- ================================
+-- Task 6: Subqueries and Nested Queries
+-- Objective: Use subqueries in SELECT, WHERE, and FROM
+-- ================================
+
+-- 1. Scalar Subquery in SELECT
+-- Show each employee’s salary and the company’s average salary
+SELECT 
+    employee_id,
+    name,
+    salary,
+    (SELECT AVG(salary) FROM Employees) AS avg_salary
+FROM Employees;
+
+-- 2. Subquery in WHERE (IN)
+-- Find employees who work in departments located in 'New York'
+SELECT name, department_id
+FROM Employees
+WHERE department_id IN (
+    SELECT department_id
+    FROM Departments
+    WHERE location = 'New York'
+);
+
+-- 3. Subquery in WHERE (EXISTS)
+-- List departments that have at least one employee earning > 50,000
+SELECT department_id, department_name
+FROM Departments d
+WHERE EXISTS (
+    SELECT 1
+    FROM Employees e
+    WHERE e.department_id = d.department_id
+      AND e.salary > 50000
+);
+
+-- 4. Correlated Subquery
+-- Find employees whose salary is greater than the average salary of their department
+SELECT name, salary, department_id
+FROM Employees e
+WHERE salary > (
+    SELECT AVG(salary)
+    FROM Employees
+    WHERE department_id = e.department_id
+);
+
+-- 5. Subquery in FROM (Derived Table)
+-- Show top earners in each department using a subquery
+SELECT department_id, MAX(salary) AS max_salary
+FROM (
+    SELECT department_id, salary
+    FROM Employees
+) AS dept_salaries
+GROUP BY department_id;
+
+-- 6. Nested Subquery with IN
+-- Find employees who earn more than ALL employees in department 2
+SELECT name, salary
+FROM Employees
+WHERE salary > ALL (
+    SELECT salary
+    FROM Employees
+    WHERE department_id = 2
+);
+
+-- ================================
+-- End of Task 6 Queries
+-- ================================
